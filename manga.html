@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manga | Arumu Reworu</title>
+    <link href='https://fonts.googleapis.com/css?family=Maven Pro' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.rawgit.com/michalsnik/aos/2.1.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: rgba(8, 15, 19, 1);
+            --accent: #e4e0a9;
+            --text-main: #fffcde;
+            --glass: rgba(228, 224, 169, 0.05);
+            --glass-border: rgba(228, 224, 169, 0.2);
+        }
+
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+
+        .loader-container {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--glass-border);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        #loading-screen p {
+            color: var(--accent);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Maven Pro', sans-serif;
+            overflow-x: hidden;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(8, 15, 19, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        #nav-title {
+            color: var(--accent);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        #nav-title.visible {
+            opacity: 1;
+        }
+
+        .menu-trigger {
+            position: absolute;
+            left: 20px;
+            background: transparent;
+            color: var(--accent);
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+            z-index: 1100;
+        }
+
+        .menu-trigger:hover { color: #fff; transform: scale(1.1); }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0; 
+            width: 320px;
+            height: 100vh;
+            background: rgba(8, 15, 19, 0.9);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 1050;
+            border-right: 1px solid var(--glass-border);
+            transform: translate3d(-100%, 0, 0);
+            will-change: transform;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 100px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active { transform: translate3d(0, 0, 0); }
+
+        .nav-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transform: translate3d(-20px, 0, 0);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sidebar.active .nav-link { opacity: 0.7; transform: translate3d(0, 0, 0); }
+
+        .sidebar.active .nav-link:nth-child(1) { transition-delay: 0.1s; }
+        .sidebar.active .nav-link:nth-child(2) { transition-delay: 0.18s; }
+        .sidebar.active .nav-link:nth-child(3) { transition-delay: 0.26s; }
+        .sidebar.active .nav-link:nth-child(4) { transition-delay: 0.34s; }
+        .sidebar.active .nav-link:nth-child(5) { transition-delay: 0.42s; }
+
+        .nav-link:hover { opacity: 1 !important; color: var(--accent); transform: translate3d(10px, 0, 0); }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0);
+            z-index: 1040;
+            visibility: hidden;
+            transition: background 0.6s ease, visibility 0.6s;
+        }
+
+        .sidebar-overlay.active { visibility: visible; background: rgba(0,0,0,0.6); }
+
+        .lang-container {
+            position: absolute;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .lang-toggle {
+            padding: 4px 10px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            color: var(--accent);
+        }
+
+        .lang-toggle.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .hero-box {
+            height: 25vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+
+        .hero-box h1 {
+            font-size: 3rem;
+            color: var(--accent);
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .section-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .gallery-wrapper {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .gallery-header-bar {
+            background: rgba(228, 224, 169, 0.1);
+            padding: 22px 30px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gallery-header-bar h2 {
+            color: var(--accent);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .fold-icon {
+            color: var(--accent);
+            transition: transform 0.5s;
+            font-size: 1.2rem;
+        }
+
+        .gallery-wrapper:not(.collapsed) .fold-icon {
+            transform: rotate(45deg);
+        }
+
+        .foldable-content {
+            max-height: 1000px;
+            transition: max-height 0.8s, opacity 0.5s;
+            opacity: 1;
+        }
+
+        .gallery-wrapper.collapsed .foldable-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .inner-padding {
+            padding: 40px;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .manga-cover-container {
+            width: 180px;
+            height: 260px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+
+        .manga-cover-container:hover {
+            border-color: var(--accent);
+            transform: scale(1.03);
+        }
+
+        .manga-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .manga-info {
+            flex: 1;
+        }
+
+        .manga-info p {
+            line-height: 1.7;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .read-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        #reader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 3000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        #reader-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .cascade-container {
+            width: 100%;
+            max-width: 850px;
+            padding: 20px 0 150px;
+        }
+
+        .cascade-container img {
+            width: 100%;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .close-reader {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: var(--accent);
+            color: var(--bg);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 4100;
+        }
+
+        #scroll-hint i {
+            margin-right: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-5px);
+            }
+
+            60% {
+                transform: translateY(-3px);
+            }
+        }
+
+        #scroll-hint {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: var(--bg);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            opacity: 0;
+            transition: 0.5s;
+            pointer-events: none;
+        }
+
+        #scroll-hint.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .inner-padding {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px;
+            opacity: 0.4;
+            font-size: 0.8rem;
+            border-top: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loading-screen">
+        <div class="loader-container">
+            <div class="spinner"></div>
+            <p>Loading Mangas...</p>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMenu()"></div>
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="nav-link" id="link-home"><i class="fas fa-home"></i> Home</a>
+        <a href="gallery.html" class="nav-link" id="link-gallery"><i class="fas fa-paint-brush"></i> Gallery</a>
+        <a href="characters.html" class="nav-link" id="link-characters"><i class="fas fa-user-ninja"></i> Characters</a>
+        <a href="manga.html" class="nav-link" id="link-manga"><i class="fas fa-book-open"></i> Manga</a>
+    </aside>
+
+    <nav>
+        <button class="menu-trigger" onclick="toggleMenu()" aria-label="Toggle Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="nav-title">Gallery</div>
+
+        <div class="lang-container">
+            <div class="lang-toggle active" onclick="setLanguage('en')" id="btn-en">EN</div>
+            <div class="lang-toggle" onclick="setLanguage('ja')" id="btn-ja">JP</div>
+            <div class="lang-toggle" onclick="setLanguage('es')" id="btn-es">ES</div>
+        </div>
+    </nav>
+
+    <div class="hero-box" id="hero-trigger">
+        <h1 id="hero-title">Manga</h1>
+    </div>
+    <div class="section-container" id="manga-root"></div>
+
+    <div id="reader-overlay">
+        <div class="close-reader" onclick="closeReader()"><i class="fas fa-times"></i></div>
+        <div id="scroll-hint"><i class="fas fa-chevron-down"></i> <span id="scroll-text">Scroll to read</span></div>
+        <div class="cascade-container" id="cascade-root"></div>
+    </div>
+
+    <footer>
+        <p>© 2024 Arumu Reworu & HaxVixu</p>
+    </footer>
+
+    <script>
+        const _0x4af596=_0x20a5;(function(_0x593719,_0x3765e7){const _0x5b8e1b=_0x20a5,_0x1f13f6=_0x593719();while(!![]){try{const _0x80d69a=parseInt(_0x5b8e1b(0x210))/0x1*(-parseInt(_0x5b8e1b(0x1c1))/0x2)+-parseInt(_0x5b8e1b(0x219))/0x3+-parseInt(_0x5b8e1b(0x1f9))/0x4*(-parseInt(_0x5b8e1b(0x1e8))/0x5)+-parseInt(_0x5b8e1b(0x1ba))/0x6+parseInt(_0x5b8e1b(0x202))/0x7*(parseInt(_0x5b8e1b(0x1f3))/0x8)+-parseInt(_0x5b8e1b(0x215))/0x9+parseInt(_0x5b8e1b(0x204))/0xa;if(_0x80d69a===_0x3765e7)break;else _0x1f13f6['push'](_0x1f13f6['shift']());}catch(_0x187043){_0x1f13f6['push'](_0x1f13f6['shift']());}}}(_0x10d4,0xa4a0b));let currentLang=localStorage[_0x4af596(0x1f2)](_0x4af596(0x1f8))||'en',mangaList=[],collapsedStatus={};window[_0x4af596(0x20e)]=function(){const _0x27d150=_0x4af596,_0x2c6f05=document[_0x27d150(0x1fe)](_0x27d150(0x1d1)),_0x50e0bb=document[_0x27d150(0x1fe)](_0x27d150(0x217));window['pageYOffset']>_0x50e0bb[_0x27d150(0x1fd)]-0x28?_0x2c6f05[_0x27d150(0x1c5)][_0x27d150(0x1ca)](_0x27d150(0x1cc)):_0x2c6f05[_0x27d150(0x1c5)][_0x27d150(0x1c0)](_0x27d150(0x1cc));};function toggleMenu(){const _0x1b259d=_0x4af596,_0x330776=document['getElementById'](_0x1b259d(0x1b7)),_0x38cb12=document[_0x1b259d(0x1fe)](_0x1b259d(0x201)),_0x33dd62=document[_0x1b259d(0x1ea)](_0x1b259d(0x1b6)),_0x498ce9=_0x330776[_0x1b259d(0x1c5)][_0x1b259d(0x1de)]('active');_0x38cb12['classList'][_0x1b259d(0x1de)](_0x1b259d(0x20f)),_0x33dd62['style'][_0x1b259d(0x1d0)]='opacity\x200.2s\x20ease,\x20transform\x200.4s\x20ease',_0x33dd62[_0x1b259d(0x208)][_0x1b259d(0x218)]='0',_0x33dd62['style'][_0x1b259d(0x1df)]=_0x498ce9?_0x1b259d(0x1c3):_0x1b259d(0x1e3),setTimeout(()=>{const _0x302f8a=_0x1b259d;_0x33dd62[_0x302f8a(0x1e6)]=_0x498ce9?_0x302f8a(0x20b):_0x302f8a(0x1e2),_0x33dd62['style'][_0x302f8a(0x218)]='1';},0x96);}function _0x20a5(_0x4dca90,_0x1651a8){_0x4dca90=_0x4dca90-0x1b5;const _0x10d48e=_0x10d4();let _0x20a575=_0x10d48e[_0x4dca90];return _0x20a575;}function _0x10d4(){const _0x23cbc3=['Scroll\x20to\x20read','replace','Manga','remove','8276MABvGo','</h2>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-plus\x20fold-icon\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22foldable-content\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22inner-padding\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22manga-cover-container\x22\x20data-aos=\x22fade-up\x22><img\x20src=\x22','rotate(90deg)','map','classList','titles','\x22\x20class=\x22manga-cover\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22manga-info\x22\x20data-aos=\x22fade-up\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p>','cover','forEach','add','キャラクター','visible','querySelectorAll','<i\x20class=\x22fas\x20fa-book-open\x22></i>\x20','link-gallery','transition','nav-title','Leer\x20ahora','auto','link-characters','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22gallery-wrapper\x20','Gallery','</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>','contains','link-manga','descs','<div\x20style=\x22text-align:center;\x20padding:100px;\x20opacity:0.5;\x22>Empty</div>','スクロールして読む','Galería','toggle','transform','addEventListener','DOMContentLoaded','fas\x20fa-bars','rotate(0deg)','innerText','trim','className','</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22read-btn\x22\x20onclick=\x22openReader(','55JiJKUP','Desliza\x20para\x20leer','querySelector','show','innerHTML','link-home','visibility','ギャラリー','none','pages','getItem','24224doFRyh','error','body','Inicio','\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22gallery-header-bar\x22\x20onclick=\x22toggleSection(\x27','preferredLanguage','123416sttJVy','collapsed','今すぐ読む','length','offsetHeight','getElementById','btn-','\x27)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<h2>','sidebar-overlay','2324bePIJF','flex','28161260fToaRt','Personajes','マンガ','hidden','style','text','ホーム','fas\x20fa-times','<i\x20class=\x22fas\x20fa-paint-brush\x22></i>\x20','split','onscroll','active','273LAHmRO','toLowerCase','overflow','scroll-hint','wrapper-','2417184zbeSFZ','<i\x20class=\x22fas\x20fa-home\x22></i>\x20','hero-trigger','opacity','3570705LqdbVg','filter','.menu-trigger\x20i','sidebar','hero-title','join','5388096GJlnmr','display','reader-overlay'];_0x10d4=function(){return _0x23cbc3;};return _0x10d4();}async function loadMangaFromSheet(){const _0x4471dd=_0x4af596,_0x438bc2='https://docs.google.com/spreadsheets/d/e/2PACX-1vT01C4weaSWPbEGrErhb87OaDI9EebB6FNiaivXxrfOabyT1XH9U7VdJTzcI2NedPwANl9hbS4GWxRS/pub?gid=1962092949&single=true&output=csv';try{const _0x4988a8=await fetch(_0x438bc2),_0x1f9775=await _0x4988a8[_0x4471dd(0x209)](),_0x269823=_0x9693f3=>{const _0x16918e=_0x4471dd,_0x16d088=/,(?=(?:(?:[^"]*"){2})*[^"]*$)/;return _0x9693f3[_0x16918e(0x20d)](/\r?\n/)[_0x16918e(0x1b5)](_0x43e0a4=>_0x43e0a4['trim']()!=='')[_0x16918e(0x1c4)](_0x36eb45=>_0x36eb45[_0x16918e(0x20d)](_0x16d088)['map'](_0x1688c7=>_0x1688c7[_0x16918e(0x1be)](/^"|"$/g,'')[_0x16918e(0x1e5)]()));},_0x1c68a8=_0x269823(_0x1f9775)['slice'](0x1);mangaList=_0x1c68a8[_0x4471dd(0x1c4)](_0x338e5e=>({'id':_0x338e5e[0x0][_0x4471dd(0x1be)](/\s+/g,'-')[_0x4471dd(0x211)](),'titles':{'en':_0x338e5e[0x1],'ja':_0x338e5e[0x2],'es':_0x338e5e[0x3]},'descs':{'en':_0x338e5e[0x4],'ja':_0x338e5e[0x5],'es':_0x338e5e[0x6]},'cover':_0x338e5e[0x7],'pages':_0x338e5e[0x8]?_0x338e5e[0x8]['split'](';')[_0x4471dd(0x1c4)](_0x56035f=>_0x56035f[_0x4471dd(0x1e5)]()):[]})),renderManga();const _0x3d4bb5=document['getElementById']('loading-screen');_0x3d4bb5[_0x4471dd(0x208)][_0x4471dd(0x218)]='0',setTimeout(()=>{const _0x326b48=_0x4471dd;_0x3d4bb5['style'][_0x326b48(0x1ee)]=_0x326b48(0x207);},0x190);}catch(_0xdd483f){console[_0x4471dd(0x1f4)](_0xdd483f);}}function renderManga(){const _0x56f295=_0x4af596,_0x1c776a=document[_0x56f295(0x1fe)]('manga-root');_0x1c776a['innerHTML']='';const _0x4c1096={'en':_0x56f295(0x1bf),'ja':_0x56f295(0x206),'es':_0x56f295(0x1bf)};document[_0x56f295(0x1fe)](_0x56f295(0x1b8))[_0x56f295(0x1e4)]=_0x4c1096[currentLang],document[_0x56f295(0x1fe)]('nav-title')[_0x56f295(0x1e4)]=_0x4c1096[currentLang];const _0x3a5c4d={'en':_0x56f295(0x1d6),'ja':_0x56f295(0x1ef),'es':_0x56f295(0x1dd)},_0x2342f2={'en':'Home','ja':_0x56f295(0x20a),'es':_0x56f295(0x1f6)},_0x483c09={'en':_0x56f295(0x1d6),'ja':_0x56f295(0x1ef),'es':_0x56f295(0x1dd)},_0x355d6c={'en':'Characters','ja':_0x56f295(0x1cb),'es':_0x56f295(0x205)},_0x1119c0={'en':_0x56f295(0x1bf),'ja':'漫画','es':_0x56f295(0x1bf)};document[_0x56f295(0x1fe)](_0x56f295(0x1ed))['innerHTML']=_0x56f295(0x216)+_0x2342f2[currentLang],document[_0x56f295(0x1fe)](_0x56f295(0x1cf))[_0x56f295(0x1ec)]=_0x56f295(0x20c)+_0x483c09[currentLang],document[_0x56f295(0x1fe)](_0x56f295(0x1d4))['innerHTML']='<i\x20class=\x22fas\x20fa-user-ninja\x22></i>\x20'+_0x355d6c[currentLang],document[_0x56f295(0x1fe)](_0x56f295(0x1d9))[_0x56f295(0x1ec)]=_0x56f295(0x1ce)+_0x1119c0[currentLang],mangaList[_0x56f295(0x1fc)]===0x0?_0x1c776a[_0x56f295(0x1ec)]=_0x56f295(0x1db):mangaList[_0x56f295(0x1c9)]((_0x47bfbd,_0x524114)=>{const _0x594dba=_0x56f295;_0x1c776a['innerHTML']+=_0x594dba(0x1d5)+(collapsedStatus[_0x47bfbd['id']]?'':_0x594dba(0x1fa))+'\x22\x20data-aos=\x22fade-up\x22\x20id=\x22wrapper-'+_0x47bfbd['id']+_0x594dba(0x1f7)+_0x47bfbd['id']+_0x594dba(0x200)+_0x47bfbd[_0x594dba(0x1c6)][currentLang]+_0x594dba(0x1c2)+_0x47bfbd[_0x594dba(0x1c8)]+_0x594dba(0x1c7)+_0x47bfbd[_0x594dba(0x1da)][currentLang]+_0x594dba(0x1e7)+_0x524114+')\x22>'+{'en':'Read\x20Now','ja':_0x594dba(0x1fb),'es':_0x594dba(0x1d2)}[currentLang]+_0x594dba(0x1d7);}),document[_0x56f295(0x1cd)]('.lang-toggle')[_0x56f295(0x1c9)](_0x276cd9=>_0x276cd9[_0x56f295(0x1c5)]['toggle']('active',_0x276cd9['id']===_0x56f295(0x1ff)+currentLang));}function toggleSection(_0x5527af){const _0x4ac2a1=_0x4af596,_0xac1279=document[_0x4ac2a1(0x1fe)](_0x4ac2a1(0x214)+_0x5527af);_0xac1279[_0x4ac2a1(0x1c5)][_0x4ac2a1(0x1de)](_0x4ac2a1(0x1fa)),collapsedStatus[_0x5527af]=_0xac1279[_0x4ac2a1(0x1c5)][_0x4ac2a1(0x1d8)](_0x4ac2a1(0x1fa));}function openReader(_0x567f11){const _0x5302b9=_0x4af596,_0x43da4d=document[_0x5302b9(0x1fe)]('cascade-root'),_0x19c536=document['getElementById'](_0x5302b9(0x1bc)),_0xe24f80=document['getElementById'](_0x5302b9(0x213));document[_0x5302b9(0x1fe)]('scroll-text')[_0x5302b9(0x1e4)]={'en':_0x5302b9(0x1bd),'ja':_0x5302b9(0x1dc),'es':_0x5302b9(0x1e9)}[currentLang],_0x43da4d[_0x5302b9(0x1ec)]=mangaList[_0x567f11][_0x5302b9(0x1f1)][_0x5302b9(0x1c4)](_0x157432=>'<img\x20src=\x22'+_0x157432+'\x22>')[_0x5302b9(0x1b9)](''),_0x19c536[_0x5302b9(0x208)]['display']=_0x5302b9(0x203),setTimeout(()=>{const _0x5bb9be=_0x5302b9;_0x19c536['classList'][_0x5bb9be(0x1ca)](_0x5bb9be(0x20f)),_0xe24f80[_0x5bb9be(0x1c5)]['add'](_0x5bb9be(0x1eb));},0x64),setTimeout(()=>_0xe24f80[_0x5302b9(0x1c5)][_0x5302b9(0x1c0)](_0x5302b9(0x1eb)),0xfa0),document[_0x5302b9(0x1f5)][_0x5302b9(0x208)][_0x5302b9(0x212)]=_0x5302b9(0x207);}function closeReader(){const _0x1e60be=_0x4af596,_0x531d38=document[_0x1e60be(0x1fe)](_0x1e60be(0x1bc));_0x531d38[_0x1e60be(0x1c5)][_0x1e60be(0x1c0)](_0x1e60be(0x20f)),setTimeout(()=>{const _0x4369d2=_0x1e60be;_0x531d38[_0x4369d2(0x208)][_0x4369d2(0x1bb)]=_0x4369d2(0x1f0),document[_0x4369d2(0x1f5)][_0x4369d2(0x208)][_0x4369d2(0x212)]=_0x4369d2(0x1d3);},0x1c2);}function setLanguage(_0x213a77){currentLang=_0x213a77,localStorage['setItem']('preferredLanguage',_0x213a77),renderManga();}document[_0x4af596(0x1e0)](_0x4af596(0x1e1),loadMangaFromSheet);
+    </script>
+    <script src="https://cdn.rawgit.com/michalsnik/aos/2.1.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true, easing: 'ease-out-back' });
+    </script>
+</body>
+
+</html>

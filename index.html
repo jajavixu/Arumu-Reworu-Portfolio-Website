@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arumu Reworu | Portfolio</title>
+    <link href="https://cdn.rawgit.com/michalsnik/aos/2.1.1/dist/aos.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Maven+Pro:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: rgba(8, 15, 19, 1);
+            --accent: #e4e0a9;
+            --accent-dim: #dbe4a9;
+            --text-main: #fffcde;
+            --glass: rgba(228, 224, 169, 0.05);
+            --glass-border: rgba(228, 224, 169, 0.2);
+        }
+
+        html,
+        body {
+            overflow-x: hidden;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* --- TRANSLATOR CSS --- */
+        .lang-container {
+            display: flex;
+            align-items: center;
+            margin-left: 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .lang-toggle {
+            padding: 4px 10px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--accent);
+            border-right: 1px solid var(--glass-border);
+        }
+
+        .lang-toggle:last-child {
+            border-right: none;
+        }
+
+        .lang-toggle:hover {
+            background: rgba(228, 224, 169, 0.1);
+        }
+
+        .lang-toggle.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Maven Pro', sans-serif;
+            line-height: 1.6;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(8, 15, 19, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        nav a:hover {
+            opacity: 0.7;
+        }
+
+        .hero {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: var(--bg);
+        }
+
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                background-attachment: scroll;
+            }
+
+            nav a {
+                margin: 0 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .hero-content h3 {
+            font-weight: 500;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .hero-content svg {
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), 0 0 20px rgba(228, 224, 169, 0.1);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 10vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: -2px;
+            color: var(--accent);
+            line-height: 1;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), 0 0 20px rgba(228, 224, 169, 0.1);
+        }
+
+        .section-container {
+            padding: 120px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .carousel-wrapper {
+            height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1500px;
+        }
+
+        .cards {
+            position: relative;
+            width: 320px;
+            height: 450px;
+            transform-style: preserve-3d;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            overflow: hidden;
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: pointer;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--glass-border);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        input[type=radio] {
+            display: none;
+        }
+
+        #item-1:checked~.cards #song-1 {
+            transform: translate3d(0, 0, 0);
+            z-index: 3;
+            opacity: 1;
+        }
+
+        #item-1:checked~.cards #song-2 {
+            transform: translate3d(35%, 0, -200px);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        #item-1:checked~.cards #song-3 {
+            transform: translate3d(-35%, 0, -200px);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        #item-2:checked~.cards #song-2 {
+            transform: translate3d(0, 0, 0);
+            z-index: 3;
+            opacity: 1;
+        }
+
+        #item-2:checked~.cards #song-3 {
+            transform: translate3d(35%, 0, -200px);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        #item-2:checked~.cards #song-1 {
+            transform: translate3d(-35%, 0, -200px);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        #item-3:checked~.cards #song-3 {
+            transform: translate3d(0, 0, 0);
+            z-index: 3;
+            opacity: 1;
+        }
+
+        #item-3:checked~.cards #song-1 {
+            transform: translate3d(35%, 0, -200px);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        #item-3:checked~.cards #song-2 {
+            transform: translate3d(-35%, 0, -200px);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        @media (min-width: 1024px) {
+
+            #item-1:checked~.cards #song-2,
+            #item-2:checked~.cards #song-3,
+            #item-3:checked~.cards #song-1 {
+                transform: translate3d(55%, 0, -200px);
+            }
+
+            #item-1:checked~.cards #song-3,
+            #item-2:checked~.cards #song-1,
+            #item-3:checked~.cards #song-2 {
+                transform: translate3d(-55%, 0, -200px);
+            }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 0;
+            text-align: center;
+            transition: all 0.4s ease;
+            text-decoration: none;
+            color: var(--accent);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        .glass-card img {
+            width: 100%;
+            height: 80%;
+            object-fit: cover;
+        }
+
+        .glass-card h2 {
+            height: 20%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            background: rgba(228, 224, 169, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(228, 224, 169, 0.1);
+        }
+
+        footer {
+            padding: 80px 20px;
+            text-align: center;
+            color: var(--accent);
+            opacity: 0.6;
+            font-size: 0.85rem;
+        }
+
+        .social-icons {
+            margin-bottom: 25px;
+        }
+
+        .social-icons a {
+            color: var(--accent);
+            font-size: 1.4rem;
+            margin: 0 15px;
+            transition: 0.3s;
+        }
+
+        .social-icons a:hover {
+            transform: scale(1.2);
+            opacity: 1;
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 40px;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="#new" onclick="scrollToId('new'); return false;" class="tr" data-en="New" data-ja="最新作"
+            data-es="Nuevo">New</a>
+        <a href="#aboutme" onclick="scrollToId('aboutme'); return false;" class="tr" data-en="About" data-ja="私について"
+            data-es="Sobre mí">About</a>
+        <a href="#categories" onclick="scrollToId('categories'); return false;" class="tr" data-en="Categories"
+            data-ja="カテゴリー" data-es="Categorías">Categories</a>
+
+        <div class="lang-container">
+            <div class="lang-toggle" onclick="setLanguage('en')" id="btn-en">EN</div>
+            <div class="lang-toggle" onclick="setLanguage('ja')" id="btn-ja">JP</div>
+            <div class="lang-toggle" onclick="setLanguage('es')" id="btn-es">ES</div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content" data-aos="fade-up">
+            <svg id="Capa_21_Imagen" data-name="Capa 21 Imagen" xmlns="http://www.w3.org/2000/svg" width="150"
+                height="150" viewBox="0 0 595.2 650.92">
+                <defs>
+                    <style>
+                        .cls-1 {
+                            fill: #e4e0a9;
+                        }
+                    </style>
+                </defs>
+                <path class="cls-1"
+                    d="M590.77,180.34c-5.47-13.02-12.73-24.87-21.88-35.59-17.61-20.58-38.28-37.66-60.49-52.97-18.74-12.94-39.13-22.8-59.86-32.04-25.45-11.36-52.16-17.45-79.86-19.52-3.12-.24-6.23-.31-9.35.12-11.24,1.51-22.02,4.52-32.26,9.49-11.9,5.76-22.95,12.87-34.07,19.91-10.32,6.54-20.66,13.04-29.76,21.31-2.7,2.46-5.72,4.57-8.64,6.79-.75.56-1.56,1.19-2.44,1.39-3.45.82-5.99,3.04-8.69,5.09-14.18,10.87-26.2,24.02-39.22,36.13-1.9,1.75-3.84,3.67-4.6,6.13-.81,2.61-2.67,3.14-4.86,3.58-1.39.29-2.11-.14-2.19-1.53-.12-1.77-.19-3.53-.25-5.28-.15-4.77-.54-9.51-1.49-14.16-.97-4.69-4.79-6.01-8.56-3.19-.76.58-1.44,1.26-2.12,1.9-5.98,5.69-10.68,12.27-14.4,19.59-.53,1.02-.63,2.39-2.33,2.89-3.96-6.13-9.18-11.31-13.53-17.2-.71-.98-1.43-2-2.33-2.8-3.04-2.7-6.84-1.71-8.06,2.14-.53,1.66-.65,3.46-.85,5.21-1.75,14.96-3.72,29.88-6.98,44.62-2.6,11.75-7.64,21.95-15.99,30.59-8.22,8.51-15.57,17.76-22.92,26.99-4.74,5.96-9.29,12.02-13.4,18.45-13.21,20.68-22.02,43.24-28.91,66.64-9.34,31.68-10.03,63.62-2.34,95.75,2.92,12.21,9.22,21.56,20.95,26.84,9.56,4.3,18.64,4.23,27.27-2.22.53-.41.98-.98,2.09-.54,1.24,3.02,2.53,6.28,3.9,9.51q3.01,7.05,5.74,8.74c-1.41-6.77-3.46-13.14-2.63-20.56,3.23,3.99,7.22,3.89,11.36,3.85,11.68-.08,23.31-1.19,34.99-1.46,2.51-.05,4.4.41,5.98,2.5,1.97,2.6,4.3,4.91,6.86,6.94,15.86,12.61,33.7,18.28,53.95,15.23,3.06-.46,5.86-.25,8.76.73,5.14,1.73,10.14,3.82,15.5,4.94,2.67.56,4.75.31,6.74-1.49.8-.71,1.51-1.7,2.94-1.94-1.61,5.5-1.44,5.89,3.67,7.76,3.31,1.22,6.37,2.92,10.05,5.01-8.85,8.42-18.25,15.6-24.91,26.06,12.56-4.31,23.4-10.88,34.36-17.67,2.14,6.94,6.74,11.1,12.05,14.55,12.33,7.96,24.67,15.86,37.08,23.65,1.95,1.22,2.89,2.38,2.82,4.77-.36,11.29.73,22.51,1.61,33.75.83,10.81,4.3,20.63,10.49,29.56,3.21,4.62,7.27,7.93,12.46,10.07,6.77,2.78,13.53,2.44,20.31.25,9.34-3,18.23-7.11,26.49-12.38,15.6-9.93,30.47-20.8,43.65-33.92,9.61-9.58,17.47-20.27,23.56-32.44,8.59-17.13,12.94-35.4,15.3-54.19,2.41-19.27,4.41-38.57,5.79-57.94,1.54-21.83,5.4-43.36,7.91-65.06.24-1.99,1-3.57,2.28-5.09,2.78-3.34,5.25-6.93,7.18-10.83,5.57-11.19,11.19-22.33,16.18-33.79.58-1.38,1.22-2.75,2.12-3.92,9.2-12.14,17.16-25.08,25.35-37.89,1.95-3.07,4.16-5.59,7.74-6.81,2.29-.8,4.41-2.09,6.66-3.07,6.2-2.72,11.43-6.72,15.94-11.73,6.71-7.4,10.8-16.2,13.79-25.6,3.74-11.77,3.11-23.23-1.66-34.6ZM392.84,241.73c5.28-6.54,10.49-13.12,15.69-19.73,3.01-3.84,5.99-7.71,8.88-11.65,1.19-1.61,2.16-1.54,3.6-.31,10.76,9.13,22.34,17.2,33.63,25.62,3.48,2.6,7.1,5.01,10.58,7.59,2.9,2.16,2.87,2.22.7,4.89-9.63,11.73-18.91,23.75-28.03,35.89-1.78,2.36-3.51,4.77-5.65,7.67-9.3-15.59-22-27.35-33.43-40.19-1.78-2.02-3.65-4.04-5.69-5.79-1.66-1.41-1.53-2.44-.27-4.01ZM379.17,244.82c4.94,3.97,9.32,7.49,13.09,11.73,1.22,1.39.68,2.77.36,4.19-1.56,7.13-3.43,14.19-4.33,21.46-.59,4.84-.95,9.68-1.22,14.67-6.81-7.3-8.98-35.11-7.89-52.05ZM374.56,240.77c.71.58.9,1.31.36,2.12-2.75,4.02-4.52,8.51-6.04,13.21-1.66-6.67-1.46-13.34-1.53-20.7,3.16,1.6,5.09,3.62,7.22,5.36ZM368.82,279.3c.7-1.58,1.02-3.36,2.65-4.45.98-.66,1.09-1.82.78-2.95-.29-1.09-.41-2.14.41-3.4.61,1.04.42,2.05.46,2.99.14,4.23.61,8.44,1.78,12.44,1.36,4.65.92,8.96-.34,13.53-3.67,13.33-7.52,26.6-12.65,39.47-.54,1.38-.8,2.89-2.33,4.33-5.16-7.69-9.83-15.38-16.57-21.39-6.66-5.93-13.43-11.73-20.24-17.64.92-.53,1.49,0,2.07.24,7.47,3.06,14.87,2.56,22.12-.65,10.27-4.58,17.35-12.31,21.85-22.53ZM324.25,248.98c2.22-6.59,5.5-12.5,9.41-18.2.83,4.04.07,7.91-.71,11.77-.07.34-.44.68-.76.9-2.67,1.77-5.28,3.62-7.93,5.53ZM347.04,263.06c.68-1.21,1.75-1.02,2.85-.87,2.78.37,5.5,1.17,8.69.78-.25,5.62-2.58,9.68-6.96,12.36-3.28,2.02-6.23.44-6.76-3.4-.44-3.21.65-6.11,2.17-8.88ZM342.06,216.27c2.8,1.99,5.13,3.58,7.39,5.26,3.9,2.89,7.76,5.87,11.71,8.73,1.44,1.05,1.78,2.07,1.09,3.77-2.84,6.91-4.69,14.11-6.21,21.41-.63,2.99-.7,3.01-3.4,2.29-4.57-1.21-9.13-2.46-13.72-3.67-1.56-.42-2.95-1-2.43-2.99,2.72-10.41,2.78-21.21,4.82-31.7.15-.78.37-1.54.75-3.11ZM327.88,210.58c1.54-2.9,1.58-2.95,4.4-1,1.88,1.31,4.84,2.11,5.33,4.11.51,2.09-2.22,3.74-3.5,5.6-3.97,5.86-7.23,12.09-10.51,18.34-.61,1.17-1.22,2.33-1.85,3.48-.32-.1-.66-.2-1-.31,2.34-10.08,2.02-20.75,7.13-30.22ZM265.65,172.29c.93-1.61,1.95-1.48,3.34-.76,6.66,3.45,13.41,6.71,20,10.25,4.04,2.16,8.01,4.41,11.87,6.88,8.34,5.33,16.5,10.9,25.04,16.57l-.02.02c-7.45,9.25-13.34,19.18-18.06,29.78-5.14-2.09-5.62-2.97-4.82-7.93.37-2.31,1.14-4.47,1.97-6.6.46-1.14,1.02-2.24,1.43-3.38.83-2.36.48-4.01-.98-4.65-1.87-.81-3.07.25-4.13,1.63-2.8,3.67-5.76,7.23-7.67,11.46-.73,1.61-1.44,2.04-3.01.85-8.96-6.81-18.47-12.84-28.03-18.78-3.16-1.95-3.41-2.72-2.5-6.42,1.02-4.09,2.92-7.88,4.47-11.78.19-.49.48-.97.71-1.46.59-1.27,1.1-2.65-.34-3.63-1.24-.87-2.28,0-3.23.85-.88.8-1.65,1.8-3.62,2.48,2.36-5.64,4.79-10.58,7.57-15.36ZM247.75,164.04c1.17-.48,2.09-1.04,3.4-.46,3.58,1.61,7.2,3.11,11.17,4.82-3.07,4.65-5.62,9.2-7.98,13.87-3.55,6.96-6.06,14.21-6.81,22.02-.03.41-.17.8-.22,1.21-.19,1.39-.29,2.94,1.39,3.36,1.49.39,2.05-.92,2.51-2.09,1.02-2.53,2.48-4.77,3.7-6.81.66-.25.83-.1.75.27-1.48,5.98-.61,8.9,4.67,11.94,6.26,3.63,11.97,7.96,17.57,12.48,3.29,2.65,6.93,4.77,10.54,6.91,2.5,1.48,4.87,2.58,7.57-.02,1.51,6.15,6.01,8.23,10.97,9.66,2.61.75,3.67.34,5.16-1.94.9-1.36,1.54-2.87,2.36-4.28.65-1.15.83-2.58,2.34-3.62-.07,4.24-1,8.15-1.66,12.04-.9,5.28-1.09,10.54-.56,15.82.22,2.11-.05,3.99-.88,5.93-2.44,5.74-3.26,11.73-2.53,17.95.58,4.96,2.5,9.37,5.74,13.67-1.53.19-2.09-.68-2.75-1.19-9.71-7.42-17.15-16.98-24.5-26.57-3.46-4.52-6.5-9.37-9.86-13.97-5.4-7.39-11.63-13.99-19.47-18.83-6.37-3.9-13.6-5.36-20.83-6.59-7.83-1.32-15.69-1.15-23.55-.41-1.15.1-2.33.65-3.55-.05.29-1.49,1.51-2.28,2.31-3.29,5.28-6.62,8.83-13.99,9.59-22.53.54-6.23-.29-12.24-3.67-17.62-1.17-1.87-.7-2.82.83-4.01,8.37-6.47,16.3-13.55,26.25-17.67ZM242.03,159.99c-9.39,4.45-17.13,10.71-24.63,17.44,2.8-5.91,6.2-11.39,11.07-15.64,2.17-1.9,5.18-2.97,7.96-3.97,2.09-.76,3.77.73,5.6,2.17ZM196.19,157.68c7.3-1.95,14.79-3.33,21.37-7.37.87-.54,1.75-.66,2.7-.29,3.24,1.31,6.49,2.61,9.73,3.9-.05.32-.1.65-.15.97-11.71,3.33-23.67,4.72-36.2,3.94.76-1.15,1.77-.95,2.55-1.15ZM197.75,166.56c.63-.58,1.48-.65,2.29-.71,5.64-.39,11.29-.76,17.71-1.21-2.7,3.82-5.06,7.23-7.01,10.88-.36.65-.97.98-1.7.73-7.59-2.82-14.87-1.32-22.07,1.53-.08.02-.22-.14-.54-.34,3.45-4.02,7.5-7.33,11.32-10.88ZM203.64,211.33c-2.99,1.21-5.35.02-6.15-3.17-1.09-4.33,2.04-11.15,6.03-13.19.65-.34,1.1-.44,1.73.2,1.97,2.02,2,1.99,4.67-.03,3.74,5.25-2.04,14.5-6.28,16.2ZM182.52,137.41c1.49.46,1.24,1.58,1.29,2.41.22,3.11.27,6.23.49,9.34.15,1.99-.44,3.07-2.61,3.12-2.78.05-5.59.65-9.12.17,2.92-5.93,6.01-10.78,9.95-15.04ZM178.58,239.05c-17.2,6.82-32.68,15.4-49.17,22.85,1.07-10.59,24.77-50.42,36.88-62.24-4.87,16.06-4.41,30.02,12.29,39.39ZM93.17,437.79c-7.67,5.84-15.18,5.52-23.45.81-7.4-4.21-11.09-10.58-13.14-18.23-2.87-10.66-4.28-21.56-5.09-32.55-1.56-20.85,1.26-41.2,7.13-61.15,6.59-22.34,14.97-43.94,27.66-63.65,2.5-3.89,5.01-7.76,7.86-11.39,8.86-11.34,17.71-22.7,27.67-33.11,9.39-9.8,15.14-21.29,17.96-34.55,2.63-12.38,4.72-24.8,6.18-37.35.12-1.02-.19-2.21.81-2.99,1.17-.02,1.61.95,2.21,1.61,3.75,4.31,7.27,8.79,9.91,13.89.44.85.87,1.7,1.46,2.44,2,2.58,4.6,2.8,7.03.68,3.04-2.65,3.21-2.65,7.11-.05-.22.32-.36.73-.65.97-14.11,11.46-24.24,26.26-34.67,40.85-11.71,16.4-20.93,34.26-30.61,51.87-1.19,2.14-2.12,4.4-2.75,6.77-.37,1.44-1.15,2.31-2.72,2.63-15.52,3.14-24.01,14.16-29.63,27.66-5.81,13.96-4.19,27.93,2.12,41.44,3.33,7.1,7.86,13.34,13.65,18.61,1.87,1.68,2.28,3.19,1.61,5.65-3.01,11.19-2.67,22.58-1.66,33.99,1.19,13.4,3.28,26.65,6.04,39.83.73,3.43.56,3.29-2.07,5.31ZM236.8,456.13c-6.37,3.57-13.55,4.79-20.73,5.5-24.86,2.44-44.23-6.83-58.1-27.55-5.53-8.25-9.68-17.28-14.38-26.01-3.46-6.45-6.93-12.9-10.49-19.32-3.62-6.54-7.74-12.73-12.48-18.68,6.08,2.56,11.71,5.69,16.77,9.81,6.04,4.92,11.14,10.75,15.08,17.49,5.57,9.47,10.9,19.1,16.52,28.54,3.19,5.36,6.79,10.53,11.27,14.89,11.97,11.66,26.16,16.01,42.6,12.53,8.3-1.75,16.2-4.52,23.29-9.3,2.26-1.53,4.55-2.97,6.82-4.45,14.23-9.24,25.01-21.43,32.73-36.57,8.68-16.96,16.59-34.18,21.46-52.66.51-1.99,1.56-2.92,3.45-3.46,5.89-1.66,11.63-3.72,16.67-7.33.42-.31.98-.48,1.15-1.31-4.07-.85-8.12-1.34-12.27-.63-6.98,1.17-13.85,2.82-20.58,4.92-17.03,5.35-34.63,7.89-52.16,10.92-18.37,3.14-36.96,3.92-55.47,5.65-13.51,1.26-27.01,2.48-40.63,2.39-11.9-.08-23.46-2.16-34.91-5.25-6.59-1.77-12.24-5.01-17.05-9.86-5.87-5.91-11.53-11.9-14.26-20.03-3.02-8.98-3.94-18.05-1.14-27.22,3.96-12.89,12.65-21.26,25.21-25.7,2.84-1,5.87-1,8.86-1.17,10.98-.61,21.27-3.4,31.14-8.49,16.88-8.71,33.87-17.32,52.26-22.51,16.99-4.79,34.11-6.35,51.37-1.05,5.87,1.78,10.61,5.16,15.13,9.22,7.18,6.45,11.87,14.79,17.49,22.41,9.95,13.51,21.05,25.84,34.58,35.96,7.15,5.35,13.82,11.39,20.49,17.37,7.69,6.88,13.09,15.52,18.08,24.43.83,1.48.76,2.72.03,4.19-4.7,9.49-9.63,18.86-14.67,28.17-.87,1.6-1.94,2.36-3.84,2.38-8.3.15-15.52,3.28-22.16,8.17-7.05,5.18-13.21,11.26-19.05,17.71-6.55,7.27-13.53,14.13-20.76,20.68-11.24,10.2-24.21,17.88-37.37,25.25ZM177.45,419.69c.68-10.53,3.82-20.25,9.93-28.86,6.09-8.59,13.36-16.03,22.33-21.7,3.84-2.43,8-3.87,12.53-4.45,20.85-2.68,41.63-5.74,62.14-10.46,4.47-1.02,8.86-2.39,13.92-3.79-.66,4.19-1.66,7.56-2.94,10.8-5.42,13.62-11.07,27.1-18.08,40-6.47,11.94-14.99,21.83-26.16,29.56-8.73,6.04-17.57,11.6-28.15,14.11-20.73,4.91-35.11-4.89-44.52-19.73-1.09-1.71-1.14-3.57-1-5.48ZM263.05,453.27c-1.05-.03-2.17.12-3.14-.51-.25-.88.42-1.19.97-1.51,14.97-9.2,27.15-21.56,39.03-34.26,6.11-6.55,12.22-13.09,19.61-18.27,3.24-2.28,6.6-4.3,10.51-5.21.88-.22,1.82-.65,3.29.08-4.02,7.16-7.93,14.13-11.85,21.07-7.06,12.44-15.81,23.67-24.91,34.65-1.61,1.92-3.38,2.84-5.86,3.04-9.22.73-18.42,1.17-27.66.92ZM328.39,521.29c-.03.51-.02,1.1-.7,1.48-1.14.32-1.92-.59-2.78-1.15-10.42-6.64-20.83-13.29-31.2-20-2.04-1.31-4.04-2.75-5.84-4.4-4.52-4.14-4.48-8.25-.03-12.51.78-.76,1.68-1.38,2.55-2.02,12.72-9.29,23.07-20.97,33.26-32.8,2.31-2.68,4.16-5.69,6.38-9.51-8.54,4.99-14.43,11.87-21.34,17.52-7.03,5.76-14.09,11.48-21.68,17.66.44-1.88,1.38-2.68,2.04-3.58,7.91-10.88,17.01-20.81,25.16-31.49,5.36-7.05,10.27-14.36,14.6-22.05,8.74-15.48,17.64-30.88,25.99-46.59,10.53-19.74,18.85-40.3,24.87-61.83.36-1.29.8-2.58,1.17-3.82,1.44-.14,1.63,1,2.07,1.75,2.09,3.53,4.87,6.52,7.23,9.83.24.34.51.65.8.93.95.85,1.99,1.51,3.29.83,1.44-.76,1.7-2.04,1.26-3.48-1.88-6.18-1.95-12.58-2.24-18.95-.07-1.22-.17-2.46-.03-3.65,1.15-9.3,2.33-18.59,4.4-27.74.12-.49.36-.97.46-1.24.66-.44,1.05-.24,1.32.05,7.79,8.32,15.74,16.49,22.24,25.94,1.58,2.29,2.09,4.09.76,6.94-2.16,4.65-3.31,9.76-4.26,14.84-1.85,9.86-3.62,19.76-5.42,29.64-.51,2.8-1.15,5.6-1.09,8.47.08,3.21-1.17,5.7-3.33,8-4.84,5.13-9.47,10.46-13.9,15.96-13.97,17.3-25.74,35.96-35.19,56.09-7.33,15.6-14.89,31.12-20.58,47.42-4.94,14.13-9.27,28.4-10.24,43.46ZM491.04,330.25c-1.29,7.49-2.99,14.91-3.99,22.43-3.33,25.16-6.93,50.25-8.93,75.58-1.71,22.04-3.43,44.12-7.98,65.82-4.38,20.92-12.63,40.07-26.72,56.42-5.52,6.38-11.73,12.11-18.18,17.47-14.33,11.9-29.29,22.9-46.5,30.44-3.48,1.53-7.01,2.89-10.7,3.89-8.35,2.29-17.5-.97-22.43-9.02-4.48-7.39-7.25-15.09-8.06-23.63-1.73-18-2.55-35.99-.27-54.02,1.21-9.63,3.63-18.96,6.82-28.05,10.76-30.68,23.97-60.25,41.75-87.6,8.98-13.8,19.29-26.57,30.85-38.28,2.21-2.24,2.75-4.99,2.9-7.81.42-7.49,2.07-14.77,3.38-22.12,1.07-6.01,2.17-12.02,3.29-18.01.59-3.17,1.38-6.3,2.89-10.15,3.41,6.15,9.03,9.69,10.98,16.16,1.61,5.28,5.53,6.08,9.66,2.31,3.62-3.31,6.81-7.01,9.97-10.75.68-.82,1.39-1.6,2.07-2.34,1.38.39,1.24,1.53,1.48,2.34,1.61,5.6,3.06,11.26,3.62,17.1.07.68.14,1.36.31,2,1.05,4.24,4.09,5.94,7.96,3.96,4.58-2.33,9.37-4.35,13.43-7.61.73-.59,1.51-1.09,2.58-1.85.71,2.02.12,3.7-.17,5.33Z" />
+            </svg>
+            <h3 class="tr" data-en="The Art of" data-ja="のアート" data-es="El Arte de">The Art of</h3>
+            <h1>Arumu Reworu</h1>
+        </div>
+        <div class="scroll-down" onclick="scrollToId('new')">
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <div class="section-container" id="new">
+        <h2 class="section-title tr" data-aos="fade-up" data-en="Latest Gallery" data-ja="最新ギャラリー"
+            data-es="Lo Más Nuevo">Latest Gallery</h2>
+        <div class="carousel-wrapper" data-aos="zoom-out">
+            <input type="radio" name="slider" id="item-1" checked>
+            <input type="radio" name="slider" id="item-2">
+            <input type="radio" name="slider" id="item-3">
+            <div class="cards">
+                <label class="card" for="item-1" id="song-1">
+                    <img id="last-img-1" src="" alt="Work 1">
+                </label>
+                <label class="card" for="item-2" id="song-2">
+                    <img id="last-img-2" src="" alt="Work 2">
+                </label>
+                <label class="card" for="item-3" id="song-3">
+                    <img id="last-img-3" src="" alt="Work 3">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-container" id="aboutme">
+        <h2 class="section-title tr" data-aos="fade-up" data-en="About" data-ja="私について" data-es="Sobre mí">About</h2>
+        <div style="max-width: 700px; margin: 0 auto; text-align: center; color: var(--text-main); font-size: 1.1rem;"
+            data-aos="fade-up">
+            <p id="about-text-dynamic"></p>
+        </div>
+        <div class="social-icons" style="text-align: center; margin-top: 40px;" data-aos="fade-up">
+            <a href="https://twitter.com/reworuart" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="https://www.instagram.com/arumu_reworu" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+    </div>
+
+    <div class="section-container" id="categories">
+        <h2 class="section-title tr" data-aos="fade-up" data-en="Collections" data-ja="コレクション" data-es="Colecciones">
+            Collections</h2>
+        <div class="grid">
+            <a href="gallery.html" class="glass-card"
+                data-aos="fade-up" data-aos-delay="100">
+                <img id="coll-img-1" src="" alt="Illustrations">
+                <h2 class="tr" data-en="Illustrations" data-ja="イラスト" data-es="Ilustraciones">Illustrations</h2>
+            </a>
+            <a href="characters.html" class="glass-card" data-aos="fade-up"
+                data-aos-delay="200">
+                <img id="coll-img-2" src="" alt="Character Sheets">
+                <h2 class="tr" data-en="Character Sheets" data-ja="設定資料" data-es="Hojas de Personaje">Character Sheets
+                </h2>
+            </a>
+            <a href="manga.html" class="glass-card" data-aos="fade-up"
+                data-aos-delay="300">
+                <img id="coll-img-3" src="" alt="Manga Art">
+                <h2 class="tr" data-en="Manga Art" data-ja="マンガアート" data-es="Arte Manga">Manga Art</h2>
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 Arumu Reworu & HaxVixu</p>
+        <p style="margin-top: 10px; font-size: 0.75rem; letter-spacing: 1px;" class="tr"
+            data-en="DESIGNED BY ARUMU REWORU • DEVELOPED BY HAXVIXU" data-ja="デザイン：ARUMU REWORU • 開発：HAXVIXU"
+            data-es="DISEÑADO POR ARUMU REWORU • DESARROLLADO POR HAXVIXU">
+            DESIGNED BY ARUMU REWORU • DEVELOPED BY HAXVIXU
+        </p>
+    </footer>
+
+    <script src="https://cdn.rawgit.com/michalsnik/aos/2.1.1/dist/aos.js"></script>
+    <script>
+        const _0x492981=_0x1dee;(function(_0x6a9862,_0x29d70b){const _0x6d7683=_0x1dee,_0x1fd401=_0x6a9862();while(!![]){try{const _0x1edc0c=-parseInt(_0x6d7683(0xfc))/0x1*(-parseInt(_0x6d7683(0x105))/0x2)+-parseInt(_0x6d7683(0x11b))/0x3+-parseInt(_0x6d7683(0x101))/0x4*(parseInt(_0x6d7683(0x11c))/0x5)+parseInt(_0x6d7683(0x117))/0x6*(parseInt(_0x6d7683(0x110))/0x7)+parseInt(_0x6d7683(0x10c))/0x8+-parseInt(_0x6d7683(0x104))/0x9+parseInt(_0x6d7683(0x118))/0xa;if(_0x1edc0c===_0x29d70b)break;else _0x1fd401['push'](_0x1fd401['shift']());}catch(_0x41209b){_0x1fd401['push'](_0x1fd401['shift']());}}}(_0x14fc,0xd51a9),AOS['init']({'duration':0x3e8,'once':!![],'easing':'ease-out-back'}));let currentLang=localStorage[_0x492981(0x106)](_0x492981(0x10d))||'en',aboutData={'en':'','ja':'','es':''};function parseCSV(_0x308961){const _0x5159ef=_0x492981,_0x167700=/,(?=(?:(?:[^"]*"){2})*[^"]*$)/;return _0x308961[_0x5159ef(0xef)](/\r?\n/)[_0x5159ef(0xff)](_0x248f48=>_0x248f48[_0x5159ef(0x116)]()!=='')[_0x5159ef(0xf7)](_0x3d545a=>_0x3d545a[_0x5159ef(0xef)](_0x167700)['map'](_0x5d6ac4=>_0x5d6ac4['replace'](/^"|"$/g,'')[_0x5159ef(0x116)]()));}async function loadIndexData(){const _0x201240=_0x492981,_0x45892b='https://docs.google.com/spreadsheets/d/e/2PACX-1vT01C4weaSWPbEGrErhb87OaDI9EebB6FNiaivXxrfOabyT1XH9U7VdJTzcI2NedPwANl9hbS4GWxRS/pub?single=true&output=csv',_0x116c7e=_0x201240(0xfd),_0x5da057='857054693';try{const _0x584cc4=await fetch(_0x45892b+'&gid='+_0x116c7e),_0x393473=await _0x584cc4[_0x201240(0xfe)](),_0x22aedd=parseCSV(_0x393473),_0x4cb87e=_0x22aedd[_0x201240(0xf1)](0x1)[_0x201240(0xf7)](_0x4304fb=>_0x4304fb[0x7])['filter'](_0x1da44c=>_0x1da44c),_0x42112d=_0x4cb87e[_0x201240(0xf1)](-0x3)[_0x201240(0xf9)]();if(_0x42112d[0x0])document['getElementById'](_0x201240(0xf0))[_0x201240(0x109)]=_0x42112d[0x0];if(_0x42112d[0x1])document[_0x201240(0x100)](_0x201240(0x11a))[_0x201240(0x109)]=_0x42112d[0x1];if(_0x42112d[0x2])document['getElementById'](_0x201240(0x107))[_0x201240(0x109)]=_0x42112d[0x2];const _0x1e01e9=await fetch(_0x45892b+'&gid='+_0x5da057),_0x59e037=await _0x1e01e9[_0x201240(0xfe)](),_0x9cddb1=parseCSV(_0x59e037),_0xdf2690=_0x9cddb1[0x1];_0xdf2690&&(aboutData['en']=_0xdf2690[0x0],aboutData['ja']=_0xdf2690[0x1],aboutData['es']=_0xdf2690[0x2],document[_0x201240(0x100)](_0x201240(0xfa))['src']=_0xdf2690[0x3],document[_0x201240(0x100)](_0x201240(0x10e))[_0x201240(0x109)]=_0xdf2690[0x4],document[_0x201240(0x100)](_0x201240(0x113))[_0x201240(0x109)]=_0xdf2690[0x5]),updateUI();}catch(_0x5f48b1){console[_0x201240(0xf3)](_0x201240(0xf6),_0x5f48b1);}}function updateUI(){const _0x51cabc=_0x492981;document[_0x51cabc(0x100)](_0x51cabc(0xf2))['innerText']=aboutData[currentLang],document['querySelectorAll'](_0x51cabc(0x114))['forEach'](_0x1198ea=>{const _0x4d5c66=_0x51cabc;if(_0x1198ea[_0x4d5c66(0xf8)][currentLang])_0x1198ea[_0x4d5c66(0x10b)]=_0x1198ea[_0x4d5c66(0xf8)][currentLang];}),document['querySelectorAll'](_0x51cabc(0xf4))[_0x51cabc(0x10f)](_0x488145=>_0x488145['classList'][_0x51cabc(0xf5)]('active'));const _0x78ae08=document['getElementById'](_0x51cabc(0x119)+currentLang);if(_0x78ae08)_0x78ae08[_0x51cabc(0x10a)][_0x51cabc(0x103)]('active');}function setLanguage(_0x578f0d){currentLang=_0x578f0d,localStorage['setItem']('preferredLanguage',_0x578f0d),updateUI();}function scrollToId(_0x2e2797){const _0x54e307=_0x492981,_0x58e207=document['getElementById'](_0x2e2797),_0x2c500b=0x3c,_0x16b40e=document['body'][_0x54e307(0x102)]()[_0x54e307(0x112)],_0x1c98f7=_0x58e207['getBoundingClientRect']()[_0x54e307(0x112)],_0x3b89bd=_0x1c98f7-_0x16b40e,_0xc93f89=_0x3b89bd-_0x2c500b;window[_0x54e307(0x108)]({'top':_0xc93f89,'behavior':'smooth'});}document[_0x492981(0xfb)](_0x492981(0x115),()=>{loadIndexData();let _0x1b88db=0x1;setInterval(()=>{const _0x2a3fdd=_0x1dee;_0x1b88db=_0x1b88db%0x3+0x1;const _0x32d582=document['getElementById']('item-'+_0x1b88db);if(_0x32d582)_0x32d582[_0x2a3fdd(0x111)]=!![];},0x1388);});function _0x1dee(_0x243fe7,_0x2605b1){_0x243fe7=_0x243fe7-0xef;const _0x14fc93=_0x14fc();let _0x1dee18=_0x14fc93[_0x243fe7];return _0x1dee18;}function _0x14fc(){const _0x48b425=['.tr','DOMContentLoaded','trim','6218256lXDGwe','18019000HlYwLc','btn-','last-img-2','1596021kLpYSO','335245bPULXt','split','last-img-1','slice','about-text-dynamic','error','.lang-toggle','remove','Error\x20loading\x20data:','map','dataset','reverse','coll-img-1','addEventListener','831kjnmco','1943004342','text','filter','getElementById','100CimQBv','getBoundingClientRect','add','7765776uSXOBf','1318jfdLRe','getItem','last-img-3','scrollTo','src','classList','innerText','4464512TupKjg','preferredLanguage','coll-img-2','forEach','7kMGoGh','checked','top','coll-img-3'];_0x14fc=function(){return _0x48b425;};return _0x14fc();}
+    </script>
+</body>
+
+</html>
