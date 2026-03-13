@@ -21,15 +21,70 @@
             --glass-border: rgba(228, 224, 169, 0.2);
         }
 
-        html,
-        body {
-            overflow-x: hidden;
-            width: 100%;
-            margin: 0;
-            padding: 0;
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease, visibility 0.4s;
         }
 
-        /* --- TRANSLATOR CSS --- */
+        .loader-container {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--glass-border);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        #loading-screen p {
+            color: var(--accent);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+            overflow-y: hidden;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Maven Pro', sans-serif;
+            line-height: 1.6;
+            overflow-y: hidden;
+            overflow-x: hidden;
+        }
+
         .lang-container {
             display: flex;
             align-items: center;
@@ -70,13 +125,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            font-family: 'Maven Pro', sans-serif;
-            line-height: 1.6;
-        }
-
         nav {
             position: fixed;
             top: 0;
@@ -106,6 +154,110 @@
             opacity: 0.7;
         }
 
+        .menu-trigger {
+            position: absolute;
+            left: 20px;
+            background: transparent;
+            color: var(--accent);
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+            z-index: 1100;
+        }
+
+        .menu-trigger:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: rgba(8, 15, 19, 0.9);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 1050;
+            border-right: 1px solid var(--glass-border);
+            transform: translate3d(-100%, 0, 0);
+            will-change: transform;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 100px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            transform: translate3d(0, 0, 0);
+        }
+
+        .nav-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transform: translate3d(-20px, 0, 0);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sidebar.active .nav-link {
+            opacity: 0.7;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .sidebar.active .nav-link:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+
+        .sidebar.active .nav-link:nth-child(2) {
+            transition-delay: 0.18s;
+        }
+
+        .sidebar.active .nav-link:nth-child(3) {
+            transition-delay: 0.26s;
+        }
+
+        .sidebar.active .nav-link:nth-child(4) {
+            transition-delay: 0.34s;
+        }
+
+        .sidebar.active .nav-link:nth-child(5) {
+            transition-delay: 0.42s;
+        }
+
+        .nav-link:hover {
+            opacity: 1 !important;
+            color: var(--accent);
+            transform: translate3d(10px, 0, 0);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0);
+            z-index: 1040;
+            visibility: hidden;
+            transition: background 0.6s ease, visibility 0.6s;
+        }
+
+        .sidebar-overlay.active {
+            visibility: visible;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
         .hero {
             height: 100vh;
             width: 100%;
@@ -129,9 +281,17 @@
                 background-attachment: scroll;
             }
 
+            nav {
+                justify-content: end;
+            }
+
             nav a {
                 margin: 0 8px;
                 font-size: 0.8rem;
+            }
+
+            .lang-container {
+                margin-right: 8px;
             }
         }
 
@@ -303,10 +463,25 @@
             height: 400px;
         }
 
-        .glass-card img {
-            width: 100%;
+        .card-icon-wrapper {
             height: 80%;
-            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: var(--accent);
+            transition: transform 0.4s ease;
+        }
+
+        .glass-card:hover .card-icon-wrapper {
+            transform: scale(1.1);
+            color: #fff;
+        }
+
+        .glass-card h2 {
+            height: 20%;
+            margin: 0;
+            padding-bottom: 20px;
         }
 
         .glass-card h2 {
@@ -380,8 +555,25 @@
 </head>
 
 <body>
+    <div id="loading-screen">
+        <div class="loader-container">
+            <div class="spinner"></div>
+            <p></p>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMenu()"></div>
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="nav-link" id="link-home"><i class="fas fa-home"></i> Home</a>
+        <a href="gallery.html" class="nav-link" id="link-gallery"><i class="fas fa-paint-brush"></i> Gallery</a>
+        <a href="characters.html" class="nav-link" id="link-characters"><i class="fas fa-user-ninja"></i> Characters</a>
+        <a href="manga.html" class="nav-link" id="link-manga"><i class="fas fa-book-open"></i> Manga</a>
+    </aside>
 
     <nav>
+        <button class="menu-trigger" onclick="toggleMenu()" aria-label="Toggle Menu">
+            <i class="fas fa-bars"></i>
+        </button>
         <a href="#new" onclick="scrollToId('new'); return false;" class="tr" data-en="New" data-ja="最新作"
             data-es="Nuevo">New</a>
         <a href="#aboutme" onclick="scrollToId('aboutme'); return false;" class="tr" data-en="About" data-ja="私について"
@@ -419,8 +611,8 @@
     </section>
 
     <div class="section-container" id="new">
-        <h2 class="section-title tr" data-aos="fade-up" data-en="Latest Gallery" data-ja="最新ギャラリー"
-            data-es="Lo Más Nuevo">Latest Gallery</h2>
+        <h2 class="section-title tr" data-aos="fade-up" data-en="Brand New" data-ja="最新ギャラリー" data-es="Novedades">Brand
+            New</h2>
         <div class="carousel-wrapper" data-aos="zoom-out">
             <input type="radio" name="slider" id="item-1" checked>
             <input type="radio" name="slider" id="item-2">
@@ -452,24 +644,29 @@
     </div>
 
     <div class="section-container" id="categories">
-        <h2 class="section-title tr" data-aos="fade-up" data-en="Collections" data-ja="コレクション" data-es="Colecciones">
-            Collections</h2>
+        <h2 class="section-title tr" data-aos="fade-up" data-en="Categories" data-ja="コレクション" data-es="Categorías">
+            Categories</h2>
         <div class="grid">
-            <a href="gallery.html" class="glass-card"
-                data-aos="fade-up" data-aos-delay="100">
-                <img id="coll-img-1" src="" alt="Illustrations">
+            <a href="gallery.html" class="glass-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-paint-brush"></i>
+                </div>
                 <h2 class="tr" data-en="Illustrations" data-ja="イラスト" data-es="Ilustraciones">Illustrations</h2>
             </a>
-            <a href="characters.html" class="glass-card" data-aos="fade-up"
-                data-aos-delay="200">
-                <img id="coll-img-2" src="" alt="Character Sheets">
-                <h2 class="tr" data-en="Character Sheets" data-ja="設定資料" data-es="Hojas de Personaje">Character Sheets
+
+            <a href="characters.html" class="glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-user-ninja"></i>
+                </div>
+                <h2 class="tr" data-en="Character Sheets" data-ja="設定資料" data-es="Fichas de Personaje">Character Sheets
                 </h2>
             </a>
-            <a href="manga.html" class="glass-card" data-aos="fade-up"
-                data-aos-delay="300">
-                <img id="coll-img-3" src="" alt="Manga Art">
-                <h2 class="tr" data-en="Manga Art" data-ja="マンガアート" data-es="Arte Manga">Manga Art</h2>
+
+            <a href="manga.html" class="glass-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h2 class="tr" data-en="Manga" data-ja="マンガ" data-es="Manga">Manga</h2>
             </a>
         </div>
     </div>
@@ -485,7 +682,7 @@
 
     <script src="https://cdn.rawgit.com/michalsnik/aos/2.1.1/dist/aos.js"></script>
     <script>
-        const _0x492981=_0x1dee;(function(_0x6a9862,_0x29d70b){const _0x6d7683=_0x1dee,_0x1fd401=_0x6a9862();while(!![]){try{const _0x1edc0c=-parseInt(_0x6d7683(0xfc))/0x1*(-parseInt(_0x6d7683(0x105))/0x2)+-parseInt(_0x6d7683(0x11b))/0x3+-parseInt(_0x6d7683(0x101))/0x4*(parseInt(_0x6d7683(0x11c))/0x5)+parseInt(_0x6d7683(0x117))/0x6*(parseInt(_0x6d7683(0x110))/0x7)+parseInt(_0x6d7683(0x10c))/0x8+-parseInt(_0x6d7683(0x104))/0x9+parseInt(_0x6d7683(0x118))/0xa;if(_0x1edc0c===_0x29d70b)break;else _0x1fd401['push'](_0x1fd401['shift']());}catch(_0x41209b){_0x1fd401['push'](_0x1fd401['shift']());}}}(_0x14fc,0xd51a9),AOS['init']({'duration':0x3e8,'once':!![],'easing':'ease-out-back'}));let currentLang=localStorage[_0x492981(0x106)](_0x492981(0x10d))||'en',aboutData={'en':'','ja':'','es':''};function parseCSV(_0x308961){const _0x5159ef=_0x492981,_0x167700=/,(?=(?:(?:[^"]*"){2})*[^"]*$)/;return _0x308961[_0x5159ef(0xef)](/\r?\n/)[_0x5159ef(0xff)](_0x248f48=>_0x248f48[_0x5159ef(0x116)]()!=='')[_0x5159ef(0xf7)](_0x3d545a=>_0x3d545a[_0x5159ef(0xef)](_0x167700)['map'](_0x5d6ac4=>_0x5d6ac4['replace'](/^"|"$/g,'')[_0x5159ef(0x116)]()));}async function loadIndexData(){const _0x201240=_0x492981,_0x45892b='https://docs.google.com/spreadsheets/d/e/2PACX-1vT01C4weaSWPbEGrErhb87OaDI9EebB6FNiaivXxrfOabyT1XH9U7VdJTzcI2NedPwANl9hbS4GWxRS/pub?single=true&output=csv',_0x116c7e=_0x201240(0xfd),_0x5da057='857054693';try{const _0x584cc4=await fetch(_0x45892b+'&gid='+_0x116c7e),_0x393473=await _0x584cc4[_0x201240(0xfe)](),_0x22aedd=parseCSV(_0x393473),_0x4cb87e=_0x22aedd[_0x201240(0xf1)](0x1)[_0x201240(0xf7)](_0x4304fb=>_0x4304fb[0x7])['filter'](_0x1da44c=>_0x1da44c),_0x42112d=_0x4cb87e[_0x201240(0xf1)](-0x3)[_0x201240(0xf9)]();if(_0x42112d[0x0])document['getElementById'](_0x201240(0xf0))[_0x201240(0x109)]=_0x42112d[0x0];if(_0x42112d[0x1])document[_0x201240(0x100)](_0x201240(0x11a))[_0x201240(0x109)]=_0x42112d[0x1];if(_0x42112d[0x2])document['getElementById'](_0x201240(0x107))[_0x201240(0x109)]=_0x42112d[0x2];const _0x1e01e9=await fetch(_0x45892b+'&gid='+_0x5da057),_0x59e037=await _0x1e01e9[_0x201240(0xfe)](),_0x9cddb1=parseCSV(_0x59e037),_0xdf2690=_0x9cddb1[0x1];_0xdf2690&&(aboutData['en']=_0xdf2690[0x0],aboutData['ja']=_0xdf2690[0x1],aboutData['es']=_0xdf2690[0x2],document[_0x201240(0x100)](_0x201240(0xfa))['src']=_0xdf2690[0x3],document[_0x201240(0x100)](_0x201240(0x10e))[_0x201240(0x109)]=_0xdf2690[0x4],document[_0x201240(0x100)](_0x201240(0x113))[_0x201240(0x109)]=_0xdf2690[0x5]),updateUI();}catch(_0x5f48b1){console[_0x201240(0xf3)](_0x201240(0xf6),_0x5f48b1);}}function updateUI(){const _0x51cabc=_0x492981;document[_0x51cabc(0x100)](_0x51cabc(0xf2))['innerText']=aboutData[currentLang],document['querySelectorAll'](_0x51cabc(0x114))['forEach'](_0x1198ea=>{const _0x4d5c66=_0x51cabc;if(_0x1198ea[_0x4d5c66(0xf8)][currentLang])_0x1198ea[_0x4d5c66(0x10b)]=_0x1198ea[_0x4d5c66(0xf8)][currentLang];}),document['querySelectorAll'](_0x51cabc(0xf4))[_0x51cabc(0x10f)](_0x488145=>_0x488145['classList'][_0x51cabc(0xf5)]('active'));const _0x78ae08=document['getElementById'](_0x51cabc(0x119)+currentLang);if(_0x78ae08)_0x78ae08[_0x51cabc(0x10a)][_0x51cabc(0x103)]('active');}function setLanguage(_0x578f0d){currentLang=_0x578f0d,localStorage['setItem']('preferredLanguage',_0x578f0d),updateUI();}function scrollToId(_0x2e2797){const _0x54e307=_0x492981,_0x58e207=document['getElementById'](_0x2e2797),_0x2c500b=0x3c,_0x16b40e=document['body'][_0x54e307(0x102)]()[_0x54e307(0x112)],_0x1c98f7=_0x58e207['getBoundingClientRect']()[_0x54e307(0x112)],_0x3b89bd=_0x1c98f7-_0x16b40e,_0xc93f89=_0x3b89bd-_0x2c500b;window[_0x54e307(0x108)]({'top':_0xc93f89,'behavior':'smooth'});}document[_0x492981(0xfb)](_0x492981(0x115),()=>{loadIndexData();let _0x1b88db=0x1;setInterval(()=>{const _0x2a3fdd=_0x1dee;_0x1b88db=_0x1b88db%0x3+0x1;const _0x32d582=document['getElementById']('item-'+_0x1b88db);if(_0x32d582)_0x32d582[_0x2a3fdd(0x111)]=!![];},0x1388);});function _0x1dee(_0x243fe7,_0x2605b1){_0x243fe7=_0x243fe7-0xef;const _0x14fc93=_0x14fc();let _0x1dee18=_0x14fc93[_0x243fe7];return _0x1dee18;}function _0x14fc(){const _0x48b425=['.tr','DOMContentLoaded','trim','6218256lXDGwe','18019000HlYwLc','btn-','last-img-2','1596021kLpYSO','335245bPULXt','split','last-img-1','slice','about-text-dynamic','error','.lang-toggle','remove','Error\x20loading\x20data:','map','dataset','reverse','coll-img-1','addEventListener','831kjnmco','1943004342','text','filter','getElementById','100CimQBv','getBoundingClientRect','add','7765776uSXOBf','1318jfdLRe','getItem','last-img-3','scrollTo','src','classList','innerText','4464512TupKjg','preferredLanguage','coll-img-2','forEach','7kMGoGh','checked','top','coll-img-3'];_0x14fc=function(){return _0x48b425;};return _0x14fc();}
+        const _0x38fa05=_0xb2c5;(function(_0x57fe27,_0x1d42bd){const _0x2881e0=_0xb2c5,_0x5d0756=_0x57fe27();while(!![]){try{const _0x56a367=parseInt(_0x2881e0(0x170))/0x1+-parseInt(_0x2881e0(0x15c))/0x2+parseInt(_0x2881e0(0x137))/0x3+parseInt(_0x2881e0(0x167))/0x4*(-parseInt(_0x2881e0(0x130))/0x5)+parseInt(_0x2881e0(0x12e))/0x6*(-parseInt(_0x2881e0(0x153))/0x7)+-parseInt(_0x2881e0(0x169))/0x8*(parseInt(_0x2881e0(0x12d))/0x9)+parseInt(_0x2881e0(0x15e))/0xa;if(_0x56a367===_0x1d42bd)break;else _0x5d0756['push'](_0x5d0756['shift']());}catch(_0x42252a){_0x5d0756['push'](_0x5d0756['shift']());}}}(_0x586d,0xc1bcc));let currentLang=localStorage[_0x38fa05(0x162)](_0x38fa05(0x16a))||'en',aboutData={'en':'','ja':'','es':''};function _0x586d(){const _0x47a383=['map','28086610PxURAK','1943004342','top','btn-','getItem','slice','style','.menu-trigger\x20i','body','268428VohBpR','add','2576mVHjhu','preferredLanguage','checked','documentElement','ease-out-back','opacity\x200.2s\x20ease,\x20transform\x200.4s\x20ease','Error\x20loading\x20data:','851463nPTLsr','.lang-toggle','16470niyIJR','3498MEZfNp','replace','115MYHtoj','setItem','forEach','error','remove','last-img-3','className','1512960GUHMAA','toggle','visibility','innerText','getElementById','addEventListener','sidebar-overlay','transform','scrollTo','active','classList','last-img-2','dataset','rotate(90deg)','DOMContentLoaded','sidebar','text','auto','&gid=','split','smooth','display','querySelector','src','857054693','querySelectorAll','reverse','none','252xQSfNU','transition','fas\x20fa-times','last-img-1','filter','overflowY','getBoundingClientRect','opacity','trim','2434374RimXbn'];_0x586d=function(){return _0x47a383;};return _0x586d();}function _0xb2c5(_0x209d53,_0x1593f3){_0x209d53=_0x209d53-0x12d;const _0x586da7=_0x586d();let _0xb2c50e=_0x586da7[_0x209d53];return _0xb2c50e;}function parseCSV(_0x3e81f9){const _0x3d3e5d=_0x38fa05,_0xbab3eb=/,(?=(?:(?:[^"]*"){2})*[^"]*$)/;return _0x3e81f9[_0x3d3e5d(0x14a)](/\r?\n/)[_0x3d3e5d(0x157)](_0x1cd307=>_0x1cd307['trim']()!=='')[_0x3d3e5d(0x15d)](_0x25bbc3=>_0x25bbc3[_0x3d3e5d(0x14a)](_0xbab3eb)[_0x3d3e5d(0x15d)](_0x5dbec0=>_0x5dbec0[_0x3d3e5d(0x12f)](/^"|"$/g,'')[_0x3d3e5d(0x15b)]()));}function toggleMenu(){const _0x53a02e=_0x38fa05,_0xe4ed4a=document['getElementById'](_0x53a02e(0x146)),_0x5c6f3f=document[_0x53a02e(0x13b)](_0x53a02e(0x13d)),_0x771aeb=document[_0x53a02e(0x14d)](_0x53a02e(0x165)),_0x383d65=_0xe4ed4a[_0x53a02e(0x141)][_0x53a02e(0x138)](_0x53a02e(0x140));_0x5c6f3f[_0x53a02e(0x141)][_0x53a02e(0x138)](_0x53a02e(0x140)),_0x771aeb['style'][_0x53a02e(0x154)]=_0x53a02e(0x16e),_0x771aeb['style'][_0x53a02e(0x15a)]='0',_0x771aeb[_0x53a02e(0x164)][_0x53a02e(0x13e)]=_0x383d65?_0x53a02e(0x144):'rotate(0deg)',setTimeout(()=>{const _0x1d4fd3=_0x53a02e;_0x771aeb[_0x1d4fd3(0x136)]=_0x383d65?_0x1d4fd3(0x155):'fas\x20fa-bars',_0x771aeb[_0x1d4fd3(0x164)][_0x1d4fd3(0x15a)]='1';},0x96);}async function loadIndexData(){const _0x123e79=_0x38fa05,_0x492635='https://docs.google.com/spreadsheets/d/e/2PACX-1vT01C4weaSWPbEGrErhb87OaDI9EebB6FNiaivXxrfOabyT1XH9U7VdJTzcI2NedPwANl9hbS4GWxRS/pub?single=true&output=csv',_0x3bd928=_0x123e79(0x15f),_0x59b303=_0x123e79(0x14f);try{const _0x2d1dc7=await fetch(_0x492635+_0x123e79(0x149)+_0x3bd928),_0xc6626b=await _0x2d1dc7[_0x123e79(0x147)](),_0x2da1a4=parseCSV(_0xc6626b),_0x13b200=_0x2da1a4[_0x123e79(0x163)](0x1)[_0x123e79(0x15d)](_0x49740a=>_0x49740a[0x7])[_0x123e79(0x157)](_0x507e65=>_0x507e65),_0x5206b0=_0x13b200[_0x123e79(0x163)](-0x3)[_0x123e79(0x151)]();if(_0x5206b0[0x0])document[_0x123e79(0x13b)](_0x123e79(0x156))[_0x123e79(0x14e)]=_0x5206b0[0x0];if(_0x5206b0[0x1])document['getElementById'](_0x123e79(0x142))[_0x123e79(0x14e)]=_0x5206b0[0x1];if(_0x5206b0[0x2])document['getElementById'](_0x123e79(0x135))[_0x123e79(0x14e)]=_0x5206b0[0x2];const _0x47148c=await fetch(_0x492635+'&gid='+_0x59b303),_0x233644=await _0x47148c[_0x123e79(0x147)](),_0x11e7bd=parseCSV(_0x233644),_0x43a370=_0x11e7bd[0x1];_0x43a370&&(aboutData['en']=_0x43a370[0x0],aboutData['ja']=_0x43a370[0x1],aboutData['es']=_0x43a370[0x2]);const _0xd6e67f=document[_0x123e79(0x13b)]('loading-screen');_0xd6e67f[_0x123e79(0x164)]['opacity']='0',setTimeout(()=>{const _0x4699fc=_0x123e79;_0xd6e67f[_0x4699fc(0x164)][_0x4699fc(0x139)]='hidden',document[_0x4699fc(0x16c)]['style'][_0x4699fc(0x158)]=_0x4699fc(0x148),document[_0x4699fc(0x166)][_0x4699fc(0x164)][_0x4699fc(0x158)]=_0x4699fc(0x148);},0x190),updateUI(),AOS['init']({'duration':0x3e8,'once':!![],'easing':_0x123e79(0x16d)});}catch(_0x474577){console[_0x123e79(0x133)](_0x123e79(0x16f),_0x474577);const _0x26238d=document[_0x123e79(0x13b)]('loading-screen');_0x26238d[_0x123e79(0x164)][_0x123e79(0x14c)]=_0x123e79(0x152),document[_0x123e79(0x166)][_0x123e79(0x164)][_0x123e79(0x158)]=_0x123e79(0x148);}}function updateUI(){const _0x43e8e0=_0x38fa05;document[_0x43e8e0(0x13b)]('about-text-dynamic')[_0x43e8e0(0x13a)]=aboutData[currentLang],document['querySelectorAll']('.tr')[_0x43e8e0(0x132)](_0x241d20=>{const _0x34008b=_0x43e8e0;if(_0x241d20['dataset'][currentLang])_0x241d20[_0x34008b(0x13a)]=_0x241d20[_0x34008b(0x143)][currentLang];}),document[_0x43e8e0(0x150)](_0x43e8e0(0x171))[_0x43e8e0(0x132)](_0x594adf=>_0x594adf[_0x43e8e0(0x141)][_0x43e8e0(0x134)]('active'));const _0x4b2df0=document[_0x43e8e0(0x13b)](_0x43e8e0(0x161)+currentLang);if(_0x4b2df0)_0x4b2df0[_0x43e8e0(0x141)][_0x43e8e0(0x168)]('active');}function setLanguage(_0x5d004f){const _0x2594f7=_0x38fa05;currentLang=_0x5d004f,localStorage[_0x2594f7(0x131)](_0x2594f7(0x16a),_0x5d004f),updateUI();}function scrollToId(_0x42e09a){const _0x1c2805=_0x38fa05,_0x282e2b=document['getElementById'](_0x42e09a),_0x1dbc13=0x3c,_0xebc5a3=document[_0x1c2805(0x166)][_0x1c2805(0x159)]()['top'],_0x1172b1=_0x282e2b[_0x1c2805(0x159)]()[_0x1c2805(0x160)],_0xa1ee94=_0x1172b1-_0xebc5a3,_0x4d2590=_0xa1ee94-_0x1dbc13;window[_0x1c2805(0x13f)]({'top':_0x4d2590,'behavior':_0x1c2805(0x14b)});}document[_0x38fa05(0x13c)](_0x38fa05(0x145),()=>{loadIndexData();let _0xd47245=0x1;setInterval(()=>{const _0x3843bf=_0xb2c5;_0xd47245=_0xd47245%0x3+0x1;const _0x312ff7=document[_0x3843bf(0x13b)]('item-'+_0xd47245);if(_0x312ff7)_0x312ff7[_0x3843bf(0x16b)]=!![];},0x1388);});
     </script>
 </body>
 
